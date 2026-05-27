@@ -40,9 +40,6 @@ A complete Movie Reservation System inspired by platforms like BookMyShow, built
 
 This project helped in understanding how real-world movie booking systems work behind the scenes, including ticket reservation flow, seat management, and payment handling.
 
-## 📷 Screenshots
-
-(Add your project screenshots here)
 
 ## 👨‍💻 Author
 

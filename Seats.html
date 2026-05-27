@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>CineBook - Seats</title>
+
+<link rel="icon" href="https://img.freepik.com/premium-vector/movie-ticket-logo-template-design_20029-891.jpg">
+
+<style>
+
+/* BACKGROUND */
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(to right, #0f2027, #203a43, #2c5364);
+    color: white;
+    text-align: center;
+}
+
+/* HEADER */
+header {
+    font-size: 30px;
+    padding: 20px;
+    background: rgba(0,0,0,0.6);
+}
+
+/* SCREEN */
+.screen {
+    margin: 20px auto;
+    width: 60%;
+    padding: 10px;
+    background: #ccc;
+    color: black;
+    border-radius: 5px;
+    font-weight: bold;
+}
+
+/* GRID */
+.grid {
+    display: inline-block;
+}
+
+/* ROW */
+.row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* ROW LABEL */
+.row-label {
+    width: 30px;
+    font-weight: bold;
+}
+
+/* SEAT */
+.seat {
+    width: 35px;
+    height: 35px;
+    margin: 6px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: 0.2s;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: bold;
+}
+
+/* AISLE GAP */
+.gap {
+    width: 25px;
+}
+
+/* TYPES */
+.silver { background: #28a745; }   /* Front ₹150 */
+.gold { background: #007bff; }     /* Middle ₹200 */
+.platinum { background: #dc3545; } /* Back ₹300 */
+
+/* HOVER */
+.seat:hover {
+    transform: scale(1.2);
+}
+
+/* STATES */
+.selected {
+    background: #ffc107 !important;
+}
+
+.booked {
+    background: #6c757d !important;
+    cursor: not-allowed;
+}
+
+/* LEGEND */
+.legend {
+    margin: 20px;
+}
+
+.legend span {
+    padding: 8px 12px;
+    margin: 5px;
+    border-radius: 5px;
+    display: inline-block;
+}
+
+/* BUTTON */
+button {
+    padding: 12px 20px;
+    background: #ff4b2b;
+    border: none;
+    color: white;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>Select Your Seats 💺</header>
+
+<div class="screen">SCREEN</div>
+
+<div id="grid" class="grid"></div>
+
+<!-- LEGEND -->
+<div class="legend">
+    <span style="background:#28a745;">Silver ₹150 (Front)</span>
+    <span style="background:#007bff;">Gold ₹200 (Middle)</span>
+    <span style="background:#dc3545;">Platinum ₹300 (Back)</span>
+    <span style="background:#ffc107;">Selected</span>
+    <span style="background:#6c757d;">Booked</span>
+</div>
+
+<h3 id="total">Total: ₹0</h3>
+
+<button onclick="goPayment()">Proceed to Payment</button>
+
+<script>
+
+/* 🎯 CLASS */
+class SeatSystem {
+
+    constructor() {
+        this.rows = 6;
+        this.cols = 8;
+
+        this.prices = {
+            silver: 150,
+            gold: 200,
+            platinum: 300
+        };
+
+        this.selectedSeats = [];
+        this.total = 0;
+
+        // 🎯 RANDOM BOOKED SEATS
+        this.bookedSeats = this.generateBookedSeats();
+    }
+
+    /* 🎯 GENERATE RANDOM BOOKED SEATS */
+    generateBookedSeats() {
+
+        let booked = [];
+        let count = Math.floor(Math.random() * 8) + 5; // 5–12 seats
+
+        while (booked.length < count) {
+
+            let row = String.fromCharCode(65 + Math.floor(Math.random() * this.rows));
+            let col = Math.floor(Math.random() * this.cols) + 1;
+
+            let seatId = row + col;
+
+            if (!booked.includes(seatId)) {
+                booked.push(seatId);
+            }
+        }
+
+        return booked;
+    }
+
+    /* CATEGORY */
+    getCategory(rowIndex) {
+
+        if (rowIndex <= 1) return "silver";   // front
+        if (rowIndex <= 3) return "gold";     // middle
+        return "platinum";                    // back
+    }
+
+    /* CREATE GRID */
+    createSeats() {
+        let grid = document.getElementById("grid");
+
+        for (let i = 0; i < this.rows; i++) {
+
+            let rowDiv = document.createElement("div");
+            rowDiv.className = "row";
+
+            let label = document.createElement("div");
+            label.className = "row-label";
+            label.innerText = String.fromCharCode(65 + i);
+            rowDiv.appendChild(label);
+
+            let category = this.getCategory(i);
+
+            for (let j = 1; j <= this.cols; j++) {
+
+                if (j === 5) {
+                    let gap = document.createElement("div");
+                    gap.className = "gap";
+                    rowDiv.appendChild(gap);
+                }
+
+                let seat = document.createElement("div");
+                let seatId = String.fromCharCode(65 + i) + j;
+
+                seat.className = "seat " + category;
+                seat.innerText = seatId;
+
+                seat.title = category.toUpperCase() + " ₹" + this.prices[category];
+
+                if (this.bookedSeats.includes(seatId)) {
+                    seat.classList.add("booked");
+                }
+
+                seat.onclick = () => this.selectSeat(seat, seatId, category);
+
+                rowDiv.appendChild(seat);
+            }
+
+            grid.appendChild(rowDiv);
+        }
+    }
+
+    /* SELECT SEAT */
+    selectSeat(seat, id, category) {
+
+        if (seat.classList.contains("booked")) return;
+
+        let price = this.prices[category];
+
+        if (this.selectedSeats.some(s => s.id === id)) {
+
+            this.selectedSeats = this.selectedSeats.filter(s => s.id !== id);
+            this.total -= price;
+            seat.classList.remove("selected");
+
+        } else {
+
+            this.selectedSeats.push({id, category, price});
+            this.total += price;
+            seat.classList.add("selected");
+        }
+
+        this.updateTotal();
+    }
+
+    /* UPDATE TOTAL */
+    updateTotal() {
+        document.getElementById("total").innerText = "Total: ₹" + this.total;
+    }
+}
+
+/* 🎯 OBJECT */
+let system = new SeatSystem();
+system.createSeats();
+
+/* PAYMENT */
+function goPayment() {
+
+    if (system.selectedSeats.length === 0) {
+        alert("Please select seats");
+        return;
+    }
+
+    localStorage.setItem("seats", JSON.stringify(system.selectedSeats));
+    localStorage.setItem("total", system.total);
+
+    window.location.href = "payment.html";
+}
+
+</script>
+
+</body>
+</html>

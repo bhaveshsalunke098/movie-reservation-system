@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>CineBook - Movies</title>
+<link rel="icon" href="https://img.freepik.com/premium-vector/movie-ticket-logo-template-design_20029-891.jpg?semt=ais_hybrid&w=740&q=80">
+<style>
+
+/* 🎬 BACKGROUND */
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(to right, #0f2027, #203a43, #2c5364);
+    color: white;
+}
+
+/* HEADER */
+header {
+    text-align: center;
+    font-size: 32px;
+    padding: 20px;
+    background: rgba(0,0,0,0.6);
+}
+
+/* CONTAINER */
+.container {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    padding: 20px;
+}
+
+/* CARD */
+.card {
+    position: relative;
+    width: 220px;
+    height: 320px;
+    margin: 15px;
+    border-radius: 15px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: 0.4s;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+}
+
+/* IMAGE */
+.card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* OVERLAY */
+.card .overlay {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    padding: 15px;
+    background: linear-gradient(transparent, rgba(0,0,0,0.9));
+}
+
+/* HOVER */
+.card:hover {
+    transform: scale(1.08);
+}
+
+/* BUTTON */
+.card button {
+    margin-top: 10px;
+    padding: 8px;
+    width: 100%;
+    background: #ff4b2b;
+    border: none;
+    color: white;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>🎬 Now Showing</header>
+
+<div id="movies" class="container"></div>
+
+<script>
+
+/* 🎯 CLASS (Java Concept) */
+class Movie {
+    constructor(id, name, image) {
+        this.id = id;
+        this.name = name;
+        this.image = image;
+    }
+}
+
+/* 🎯 SYSTEM CLASS */
+class MovieSystem {
+
+    constructor() {
+        // 🎯 ARRAYLIST (Java Concept)
+        this.movies = [
+            new Movie(1, "Avengers", "https://m.media-amazon.com/images/I/81ExhpBEbHL.jpg"),
+            new Movie(2, "Mardaani-3", "https://m.media-amazon.com/images/M/MV5BNWZjMzgxMjctZDMzYi00MmMxLThiZmMtZjk3ZDAxZjcwZDE3XkEyXkFqcGc@._V1_.jpg"),
+            new Movie(3, "Inception", "https://m.media-amazon.com/images/I/81p+xe8cbnL.jpg"),
+            new Movie(4, "Dhurandhar-Revenge", "https://pbs.twimg.com/media/HANKxoSbMAAzV0V.jpg"),
+            new Movie(4, "Mission Imposible", "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR6YkJDubvXD0EXdztmNHBEaKbNw9s8yFwgww&s"),
+            new Movie(4, "Farzi", "https://m.media-amazon.com/images/M/MV5BNDY2OWMxNzgtZGQ4Ny00ODI3LTk3MTAtYjM4N2U4ZGI3ZGY1XkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg"),
+            new Movie(4, "Border 2", "https://assets-in.bmscdn.com/iedb/movies/images/mobile/thumbnail/xlarge/border-2-et00401449-1768546422.jpg"),
+            new Movie(4, "The Raja Saab", "https://cdn.district.in/movies-assets/images/cinema/The-Raaj-Saab_Poster-f7664b00-9dd0-11f0-8356-cb42a774072e.jpg"),
+            new Movie(4, "Marco", "https://m.media-amazon.com/images/M/MV5BNTVmNDVhMDEtNDMyNy00NTY0LWJkNzEtY2E5ZTVlZDRmYWY3XkEyXkFqcGc@._V1_.jpg"),
+            new Movie(4, "The Kerala Story-2", "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTm_K_NsLAeuhIT1FfXCrFUgbCg3Fq1EV8coQ&s")
+            
+        ];
+    }
+
+    // 🎯 METHOD
+    displayMovies() {
+        let container = document.getElementById("movies");
+
+        this.movies.forEach(movie => {
+
+            container.innerHTML += `
+                <div class="card">
+                    <img src="${movie.image}">
+                    <div class="overlay">
+                        <h3>${movie.name}</h3>
+                        <button onclick="bookMovie('${movie.name}')">Book Now</button>
+                    </div>
+                </div>
+            `;
+        });
+    }
+}
+
+/* 🎬 OBJECT CREATION */
+let system = new MovieSystem();
+system.displayMovies();
+
+/* 🎯 FUNCTION */
+function bookMovie(name) {
+    localStorage.setItem("movie", name);
+    alert("Selected: " + name);
+
+    // next page
+    window.location.href = "booking.html";
+}
+
+</script>
+
+</body>
+</html>

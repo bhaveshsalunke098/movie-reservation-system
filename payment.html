@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>CineBook - Payment</title>
+
+<link rel="icon" href="https://img.freepik.com/premium-vector/movie-ticket-logo-template-design_20029-891.jpg">
+
+<style>
+
+/* 🌌 BACKGROUND */
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #141e30, #243b55);
+    color: white;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    min-height: 100vh;
+    padding: 20px;
+}
+
+/* ✨ FADE ANIMATION */
+@keyframes fadeIn {
+    from {opacity:0; transform: translateY(20px);}
+    to {opacity:1; transform: translateY(0);}
+}
+
+/* CONTAINER */
+.container {
+    width: 100%;
+    max-width: 420px;
+    animation: fadeIn 0.8s ease-in-out;
+}
+
+/* PANEL */
+.panel {
+    background: rgba(0,0,0,0.75);
+    padding: 25px;
+    border-radius: 18px;
+    backdrop-filter: blur(15px);
+    box-shadow: 0 0 25px rgba(0,0,0,0.6);
+}
+
+/* HEADINGS */
+h2 {
+    margin: 10px 0;
+}
+
+/* TEXT */
+p {
+    color: #ccc;
+}
+
+/* DIVIDER */
+.divider {
+    height: 1px;
+    background: rgba(255,255,255,0.1);
+    margin: 15px 0;
+}
+
+/* 🍿 ADDONS */
+.addon {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding: 10px;
+    margin: 8px 0;
+
+    border-radius: 10px;
+    background: rgba(255,255,255,0.05);
+
+    transition: 0.3s;
+}
+
+.addon:hover {
+    transform: scale(1.03);
+    background: rgba(255,255,255,0.1);
+}
+
+/* QTY */
+.qty-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.qty-box button {
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 5px;
+    background: #ff4b2b;
+    color: white;
+    cursor: pointer;
+}
+
+/* INPUT */
+input {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border-radius: 8px;
+    border: none;
+}
+
+/* 💳 PAYMENT METHODS */
+.methods {
+    display: flex;
+    gap: 10px;
+}
+
+.methods button {
+    flex: 1;
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+    background: #333;
+    color: white;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.methods button:hover {
+    transform: scale(1.05);
+}
+
+.active {
+    background: #ff4b2b !important;
+    box-shadow: 0 0 10px #ff4b2b;
+}
+
+/* TOTAL */
+.total {
+    font-size: 20px;
+    text-align: center;
+    margin-top: 10px;
+    color: #ff4b2b;
+    font-weight: bold;
+}
+
+/* 🚀 PAY BUTTON */
+.pay-btn {
+    width: 100%;
+    padding: 14px;
+    margin-top: 15px;
+    border-radius: 12px;
+    border: none;
+    font-size: 16px;
+
+    background: linear-gradient(45deg, #ff4b2b, #ff416c);
+    color: white;
+    cursor: pointer;
+
+    transition: 0.3s;
+}
+
+.pay-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 15px #ff4b2b;
+}
+
+/* 🎉 SUCCESS POPUP */
+.success {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+
+    background: #1e1e1e;
+    padding: 30px;
+    border-radius: 15px;
+    text-align: center;
+
+    box-shadow: 0 0 20px rgba(0,0,0,0.7);
+    transition: 0.4s;
+}
+
+.success.show {
+    transform: translate(-50%, -50%) scale(1);
+}
+
+.success h1 {
+    color: #28a745;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<div class="panel">
+
+<h2>🎟️ Booking Summary</h2>
+<p id="movie"></p>
+<p id="time"></p>
+<p id="seats"></p>
+
+<div class="divider"></div>
+
+<h2>🍿 Snacks</h2>
+
+<div class="addon">
+    🍿 Popcorn ₹120
+    <div class="qty-box">
+        <button onclick="changeQty('popcorn',-1)">-</button>
+        <span id="popcornQty">0</span>
+        <button onclick="changeQty('popcorn',1)">+</button>
+    </div>
+</div>
+
+<div class="addon">
+    🥤 Coke ₹80
+    <div class="qty-box">
+        <button onclick="changeQty('coke',-1)">-</button>
+        <span id="cokeQty">0</span>
+        <button onclick="changeQty('coke',1)">+</button>
+    </div>
+</div>
+
+<div class="addon">
+    🧀 Nachos ₹150
+    <div class="qty-box">
+        <button onclick="changeQty('nachos',-1)">-</button>
+        <span id="nachosQty">0</span>
+        <button onclick="changeQty('nachos',1)">+</button>
+    </div>
+</div>
+
+<div class="divider"></div>
+
+<h2>💳 Payment Method</h2>
+
+<div class="methods">
+    <button id="cardBtn" onclick="selectMethod('card')">💳 Card</button>
+    <button id="upiBtn" onclick="selectMethod('upi')">📱 UPI</button>
+</div>
+
+<div id="cardSection">
+    <input type="text" id="card" placeholder="Card Number">
+    <input type="text" id="cvv" placeholder="CVV">
+</div>
+
+<div id="upiSection" style="display:none;">
+    <input type="text" id="upi" placeholder="Enter UPI ID">
+</div>
+
+<div class="total" id="total"></div>
+
+<button class="pay-btn" onclick="pay()">🚀 Pay Now</button>
+
+</div>
+</div>
+
+<!-- 🎉 SUCCESS POPUP -->
+<div class="success" id="successBox">
+    <h1>🎉 Payment Successful</h1>
+    <p>Enjoy your movie 🍿</p>
+</div>
+
+<script>
+
+class PaymentSystem {
+    constructor() {
+        this.base = parseInt(localStorage.getItem("total")) || 0;
+
+        this.items = {
+            popcorn: {price:120, qty:0},
+            coke: {price:80, qty:0},
+            nachos: {price:150, qty:0}
+        };
+    }
+
+    change(item, val) {
+        let obj = this.items[item];
+        obj.qty = Math.max(0, obj.qty + val);
+        document.getElementById(item+"Qty").innerText = obj.qty;
+        this.update();
+    }
+
+    getTotal() {
+        let extra = 0;
+        for (let key in this.items) {
+            extra += this.items[key].price * this.items[key].qty;
+        }
+        return this.base + extra;
+    }
+
+    update() {
+        document.getElementById("total").innerText =
+            "Total: ₹" + this.getTotal();
+    }
+}
+
+let system = new PaymentSystem();
+let method = "card";
+
+/* LOAD DATA */
+document.getElementById("movie").innerText =
+    "Movie: " + localStorage.getItem("movie");
+
+document.getElementById("time").innerText =
+    "Time: " + localStorage.getItem("time");
+
+let seats = JSON.parse(localStorage.getItem("seats")) || [];
+document.getElementById("seats").innerText =
+    "Seats: " + seats.map(s => s.id).join(", ");
+
+/* INIT */
+system.update();
+
+function changeQty(item, val) {
+    system.change(item, val);
+}
+
+function selectMethod(type) {
+    method = type;
+
+    document.getElementById("cardSection").style.display =
+        type === "card" ? "block" : "none";
+
+    document.getElementById("upiSection").style.display =
+        type === "upi" ? "block" : "none";
+
+    document.getElementById("cardBtn").classList.remove("active");
+    document.getElementById("upiBtn").classList.remove("active");
+
+    document.getElementById(type + "Btn").classList.add("active");
+}
+
+function pay() {
+
+    if (method === "card") {
+        let card = document.getElementById("card").value.trim();
+        let cvv = document.getElementById("cvv").value.trim();
+
+        if (card === "" || cvv === "") {
+            alert("Enter card details");
+            return;
+        }
+    } else {
+        let upi = document.getElementById("upi").value.trim();
+
+        if (upi === "" || !upi.includes("@")) {
+            alert("Enter valid UPI");
+            return;
+        }
+    }
+
+    // 🎉 SHOW SUCCESS ANIMATION
+    document.getElementById("successBox").classList.add("show");
+
+    setTimeout(() => {
+        window.location.href = "receipt.html";
+    }, 2000);
+}
+
+</script>
+
+</body>
+</html>
